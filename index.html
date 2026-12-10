@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ensemble outfit stylist</title>
-<meta name="claude:search" content="Ensemble is a personal outfit stylist app. You enter your style preferences, height, body shape, skin undertone and favourite colours, choose an occasion and the weather, and it curates complete outfits drawn as flat-lay illustrations with notes on why each one works. You can swap single pieces, add your own clothes to a digital closet, and save looks. Similar to a wardrobe planner or AI stylist app.">
+<meta name="claude:search" content="Ensemble is a personal outfit stylist app. You enter your style preferences, height, body shape, skin undertone and favourite colours, choose an occasion and the weather, and it curates complete outfits drawn as flat-lay illustrations with notes on why each one works. You can swap single pieces, add your own clothes to a digital closet, and save looks. Each piece links to matching search results at SHEIN, using your size, fit and colours. Similar to a wardrobe planner or AI stylist app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ensemble">
@@ -62,6 +62,13 @@ nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-v
 .sw{width:18px;height:18px;border-radius:50%;flex:none;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
 .badge{font-style:normal;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--tissue);white-space:nowrap}
 .badge.gap{background:transparent;border:1.5px dashed var(--acc);color:var(--acc)}
+a.badge{text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+.shop{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
+.shop:hover{border-color:var(--ink)}
+.shop svg{width:14px;height:14px;flex:none}
+.shop:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.foot{font-size:13px;color:var(--mute);margin:36px auto 0;max-width:1240px}
 .ib{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;background:none;color:var(--mute);border-radius:50%;cursor:pointer}
 .ib:hover{background:var(--paper);color:var(--ink)}
 .ib svg{width:20px;height:20px}
@@ -75,7 +82,7 @@ nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-v
 .fld{margin-bottom:20px}
 .fld>label,.fld>.lbl{display:block;font-weight:700;font-size:14px;margin-bottom:8px}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
-input[type=text],input[type=number],select{font:16px Manrope,sans-serif;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+input[type=text],input[type=number],input[type=url],select{font:16px Manrope,sans-serif;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
 .hgt{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .hgt input{width:8em}
 .shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
@@ -99,6 +106,7 @@ input[type=text],input[type=number],select{font:16px Manrope,sans-serif;min-heig
 .ci .pic svg{width:100%;height:100%;display:block}
 .ci p{margin:0;padding:8px 10px 10px;font-size:14px;font-weight:600}
 .ci p span{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.ci p a{display:inline-block;margin-top:4px;font-size:13px;color:var(--acc);font-weight:700}
 .ci .ib{position:absolute;right:4px;top:4px;background:var(--card)}
 .counts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .empty{padding:40px 20px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:18px}
@@ -129,7 +137,7 @@ input[type=text],input[type=number],select{font:16px Manrope,sans-serif;min-heig
     </nav>
   </div>
 </header>
-<main class="band"><div class="wrap" id="view"></div></main>
+<main class="band"><div class="wrap" id="view"></div><p class="foot">Ensemble is independent and not affiliated with SHEIN or any other store. Shop links open search results on the store’s own site, where prices, sizes and stock are shown.</p></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -254,7 +262,29 @@ const TONE={warm:['Warm','Golden or olive skin, greenish veins, gold jewellery g
 const SAMPLE={profile:{name:'Maya',wardrobe:'w',height:163,unit:'cm',shape:'pear',tone:'warm',styles:['minimal','classic'],fit:'balanced',love:['camel','terracotta'],avoid:['mustard'],sample:true},
 closet:[{id:'s1',n:'Dark straight jeans',t:'pants',col:'denimD',st:['classic','minimal']},{id:'s2',n:'Camel wool coat',t:'coat',col:'camel',st:['classic']},{id:'s3',n:'Ivory knit',t:'knit',col:'ivory',st:['minimal']},{id:'s4',n:'Black ankle boots',t:'boot',col:'black',st:['classic','edgy']},{id:'s5',n:'White sneakers',t:'sneaker',col:'white',st:['minimal','street']}]};
 const KEY='ensemble.v1';
-let S={profile:SAMPLE.profile,closet:SAMPLE.closet,saved:[],occ:'work',wx:'M',mode:'mix'};
+let S={profile:SAMPLE.profile,closet:SAMPLE.closet,saved:[],occ:'work',wx:'M',mode:'mix',shop:{store:'shein',region:'us',size:'M'}};
+
+/* ---------- stores: to support another retailer, add an entry with name, regions, plus() and url() ---------- */
+const SIZES=['XS','S','M','L','XL','0XL','1XL','2XL','3XL','4XL','5XL'];
+const STORES={shein:{name:'SHEIN',
+  ref:'', // affiliate or tracking query string, e.g. 'ref=abc', appended to every link when set
+  regions:{us:['United States','https://us.shein.com'],ca:['Canada','https://ca.shein.com'],uk:['United Kingdom','https://www.shein.co.uk'],au:['Australia','https://au.shein.com'],ww:['Other country','https://www.shein.com']},
+  plus:size=>SIZES.indexOf(size)>=5, // 0XL and up is SHEIN's plus range
+  url(q,region){const h=(this.regions[region]||this.regions.us)[1];return `${h}/pdsearch/${encodeURIComponent(q)}/${this.ref?'?'+this.ref:''}`}}};
+const store=()=>STORES[S.shop.store]||STORES.shein;
+const QCOL={denimL:'light wash',denimD:'dark wash',blush:'light pink',grey:'grey'};
+function shopQuery(p){
+  const pr=P(),c=(QCOL[p.col]||COL[p.col][0]).toLowerCase(),n=p.n.toLowerCase().replace(/-/g,' '),w=[];
+  if(!n.includes(c))w.push(c);
+  if(['top','bottom','dress','outer'].includes(p.cat)&&pr.wardrobe!='m'&&store().plus(S.shop.size))w.push('plus size');
+  const h=htClass();if((p.cat=='bottom'||p.cat=='dress')&&h!='avg')w.push(h);
+  const g=pr.wardrobe=='m'||p.g=='m'?'men':pr.wardrobe=='w'||p.g=='w'?'women':'';
+  if(g)w.push(g);
+  w.push(n);
+  return w.join(' ');
+}
+const shopURL=p=>store().url(shopQuery(p),S.shop.region);
+const subText=()=>`Looks for ${P().name||'you'} from ${store().name}: ${OCC[S.occ][0].toLowerCase()}, ${WX[S.wx][0].toLowerCase()} weather`;
 let looks=[],view='looks',fresh=false;
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const P=()=>S.profile;
@@ -352,7 +382,7 @@ function flatlay(pcs){
 }
 
 /* ---------- engine ---------- */
-const closetItems=()=>S.closet.map(c=>{const t=TYPES[c.t]||TYPES.tee;return{key:'m'+c.id,n:c.n,cat:t[1],shape:c.t,st:c.st||[],f:t[2],w:t[3],g:'u',colors:[c.col],tags:[],mine:1}});
+const closetItems=()=>S.closet.map(c=>{const t=TYPES[c.t]||TYPES.tee;return{key:'m'+c.id,url:c.url||'',n:c.n,cat:t[1],shape:c.t,st:c.st||[],f:t[2],w:t[3],g:'u',colors:[c.col],tags:[],mine:1}});
 const gOK=i=>{const w=P().wardrobe;return w=='b'||i.g=='u'||i.g==w};
 function cands(cat){
   const base=CAT.filter(i=>i.cat==cat&&gOK(i)&&i.w.includes(S.wx));
@@ -457,7 +487,7 @@ function finish(look){
   else if(fl.length)why.push(`${list(fl)} ${fl.length>1?'':'is '}${p.tone=='neutral'?(fl.length>1?'all work':'easy')+' with a neutral undertone':(fl.length>1?'flatter':'flattering on')+' a '+p.tone+' undertone'}.`);
   const out=pcs.find(x=>x.item.cat=='outer');
   if(out&&S.wx=='C')why.push(`<b>${esc(out.item.n)}</b> layers it for the cold.`);
-  else if((look.occ=='work'||look.occ=='event')){const pol=pcs.filter(x=>x.item.f>=4&&(!best||x.item.n!=best.n)).sort((a,b)=>b.item.f-a.item.f)[0];if(pol)why.push(`<b>${esc(pol.item.n)}</b> sets a polished tone for ${OCC[look.occ][0].toLowerCase()}.`)}
+  else if((look.occ=='work'||look.occ=='event')){const pol=pcs.filter(x=>x.item.f>=4&&!['bag','acc'].includes(x.item.cat)&&(!best||x.item.n!=best.n)).sort((a,b)=>b.item.f-a.item.f)[0];if(pol)why.push(`<b>${esc(pol.item.n)}</b> sets a polished tone for ${OCC[look.occ][0].toLowerCase()}.`)}
   const gaps=pcs.filter(x=>x.item.gap);
   if(gaps.length)why.push(`Closet gap: ${gaps.map(x=>lc(x.item.n)).join(', ')} would complete this.`);
   look.why=why.slice(0,4);
@@ -475,16 +505,16 @@ function swap(li,pi){
   pc.item=n;pc.col=colourFor(n,look.plan,wasHero);
   finish(look);fresh=false;render();
 }
-const view_=x=>({n:x.item.n,cat:x.item.cat,shape:x.item.shape,col:x.col,hex:COL[x.col][1],mine:x.item.mine,gap:x.item.gap});
+const view_=x=>({n:x.item.n,g:x.item.g,cat:x.item.cat,shape:x.item.shape,col:x.col,hex:COL[x.col][1],mine:x.item.mine,url:x.item.url,gap:x.item.gap});
 const snap=l=>({id:l.id,occ:l.occ,wx:l.wx,title:l.title,why:l.why,match:l.match,pcs:l.pieces.map(view_)});
 
 /* ---------- views ---------- */
-const ICON={swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>',del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+const ICON={bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>',del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 function lookCard(l,i,saved){
   const pcs=l.pcs;
   return `<article class="look${fresh&&!saved?' fresh':''}"><div class="lay">${flatlay(pcs)}<span class="tag">${saved?esc(OCC[l.occ][0]+', '+WX[l.wx][0].toLowerCase()):'Look '+(i+1)}</span></div><div class="lb">
   <div class="lh"><h3>${esc(l.title)}</h3><span class="match">${l.match}% match</span></div>
-  <ul class="pcs">${pcs.map((p,j)=>`<li><i class="sw" style="background:${p.hex}"></i><span class="nm">${esc(label(p))}</span>${p.mine?'<em class="badge">Yours</em>':''}${p.gap?'<em class="badge gap">Gap</em>':''}${saved?'':`<button class="ib" data-swap="${i}:${j}" aria-label="Swap ${esc(p.n)}" title="Swap piece">${ICON.swap}</button>`}</li>`).join('')}</ul>
+  <ul class="pcs">${pcs.map((p,j)=>`<li><i class="sw" style="background:${p.hex}"></i><span class="nm">${esc(label(p))}</span>${p.mine?(p.url?`<a class="badge" href="${esc(p.url)}" target="_blank" rel="noopener">Yours</a>`:'<em class="badge">Yours</em>'):`<a class="${p.gap?'badge gap':'shop'}" href="${esc(shopURL(p))}" target="_blank" rel="noopener" aria-label="Find ${esc(label(p))} on ${esc(store().name)}">${p.gap?'Gap: find it':ICON.bag+esc(store().name)}</a>`}${saved?'':`<button class="ib" data-swap="${i}:${j}" aria-label="Swap ${esc(p.n)}" title="Swap piece">${ICON.swap}</button>`}</li>`).join('')}</ul>
   <ul class="why">${l.why.map(w=>`<li>${w}</li>`).join('')}</ul>
   <div class="acts">${saved?`<button class="btn ghost" data-copy="${esc(l.id)}">Copy list</button><button class="btn ghost" data-unsave="${esc(l.id)}">Remove</button>`:`<button class="btn" data-save="${i}">${S.saved.some(s=>s.id==l.id)?'Saved':'Save look'}</button><button class="btn ghost" data-copy="${i}">Copy list</button>`}</div>
   </div></article>`;
@@ -496,7 +526,7 @@ function vLooks(){
   <div class="ctl">
     <label>Occasion</label><div class="chips">${chips(Object.fromEntries(Object.entries(OCC).map(([k,v])=>[k,v[0]])),S.occ,'occ')}</div>
     <label>Weather</label><div class="chips">${chips(WX,S.wx,'wx',true)}</div>
-    <label>Pieces from</label><div class="row"><div class="chips">${chips({off:'Catalogue',mix:'Mix in my closet',closet:'My closet only'},S.mode,'mode')}</div><button class="btn" id="shuffle">${ICON.swap.replace('<svg','<svg width="18" height="18"')} New looks</button></div>
+    <label>Pieces from</label><div class="row"><div class="chips">${chips({off:store().name+' picks',mix:'Mix in my closet',closet:'My closet only'},S.mode,'mode')}</div><button class="btn" id="shuffle">${ICON.swap.replace('<svg','<svg width="18" height="18"')} New looks</button></div>
   </div>
   <div class="grid">${looks.map((l,i)=>lookCard(snap(l),i)).join('')}</div>`;
 }
@@ -513,6 +543,9 @@ function vProfile(){
   <div class="fld"><span class="lbl">Your style (pick up to three)</span><div class="chips">${chips(STYLES,p.styles,'style')}</div></div>
   <div class="fld"><span class="lbl">Fit you like</span><div class="chips">${chips({fitted:'Fitted',balanced:'Balanced',relaxed:'Relaxed'},p.fit,'fit')}</div></div>
   <div class="fld"><span class="lbl">Colours: tap once to love, twice to avoid</span><div class="cols">${KEYS.filter(k=>COL[k][3]!=2).map(k=>{const st=p.love.includes(k)?'love':p.avoid.includes(k)?'avoid':'';return `<button class="cchip" data-col="${k}" data-s="${st}"><i class="sw" style="background:${COL[k][1]}"></i>${esc(COL[k][0])}${st?`<em>${st=='love'?'love':'avoid'}</em>`:''}</button>`}).join('')}</div></div>
+  <h2 style="margin-top:8px">Shopping</h2>
+  <div class="fld"><span class="lbl">Store and country</span><div class="two"><select id="f-store" aria-label="Store">${Object.entries(STORES).map(([k,v])=>`<option value="${k}"${S.shop.store==k?' selected':''}>${esc(v.name)}</option>`).join('')}</select><select id="f-reg" aria-label="Country">${Object.entries(store().regions).map(([k,v])=>`<option value="${k}"${S.shop.region==k?' selected':''}>${esc(v[0])}</option>`).join('')}</select></div></div>
+  <div class="fld"><span class="lbl">Your usual size</span><div class="chips">${chips(Object.fromEntries(SIZES.map(z=>[z,z])),S.shop.size,'size')}</div><p class="hint">0XL and up searches plus sizes. ${esc(store().name)} sizing varies by item, so check each product’s size guide before you buy.</p></div>
   <button class="btn ghost" id="reset">Reset to sample</button>
   </div><div class="panel sticky" id="pcard"></div></div>`;
 }
@@ -526,6 +559,7 @@ function styleCard(){
   <div class="lbl" style="font-weight:700;font-size:14px">Your colours</div><div class="pal">${as.map(k=>`<i title="${COL[k][0]}" style="background:${COL[k][1]}"></i>`).join('')}</div>
   <div class="lbl" style="font-weight:700;font-size:14px">Shape notes</div><ul class="tips">${BODY[p.shape][3].map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
   <div class="lbl" style="font-weight:700;font-size:14px">Height notes</div><ul class="tips">${ht.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+  <div class="lbl" style="font-weight:700;font-size:14px">Shopping</div><p style="margin:4px 0 16px">${esc(store().name)} ${esc((store().regions[S.shop.region]||store().regions.us)[0])}, size ${esc(S.shop.size)}. Shop links search for ${[p.wardrobe=='m'?'menswear':p.wardrobe=='w'?'womenswear':'',store().plus(S.shop.size)&&p.wardrobe!='m'?'plus sizes':'',h!='avg'?h+' fits for bottoms and dresses':''].filter(Boolean).join(', ')||'all sizes'} in your colours.</p>
   <button class="btn" data-go="looks">See my looks</button>`;
 }
 function vCloset(){
@@ -536,16 +570,17 @@ function vCloset(){
   <div class="fld" style="margin:0"><label for="c-t">Type</label><select id="c-t">${opts}</select></div>
   <button class="btn" type="submit">Add piece</button></div>
   <div class="fld" style="margin:16px 0 0"><span class="lbl">Colour</span><div class="cols" id="c-col">${KEYS.map((k,i)=>`<button type="button" class="cchip" data-pick="${k}" aria-pressed="${i==0}" data-s="${i==0?'love':''}"><i class="sw" style="background:${COL[k][1]}"></i>${esc(COL[k][0])}</button>`).join('')}</div></div>
-  <div class="fld" style="margin:16px 0 0"><span class="lbl">Style tags (optional)</span><div class="chips" id="c-st">${chips(STYLES,[],'cst')}</div></div></form>
+  <div class="fld" style="margin:16px 0 0"><span class="lbl">Style tags (optional)</span><div class="chips" id="c-st">${chips(STYLES,[],'cst')}</div></div>
+  <div class="fld" style="margin:16px 0 0"><label for="c-url">Product link (optional)</label><input type="url" id="c-url" placeholder="Paste the ${esc(store().name)} page for this piece" inputmode="url"></div></form>
   <div class="counts">${Object.entries(CATNAME).map(([c,l])=>`<span class="badge${cnt[c]?'':' gap'}">${l}: ${cnt[c]||0}</span>`).join('')}</div></div>
-  ${S.closet.length?`<div class="closet">${S.closet.map(c=>{const t=TYPES[c.t]||TYPES.tee;return `<div class="ci"><div class="pic"><svg viewBox="-10 -10 120 120" aria-hidden="true">${place(c.t,COL[c.col][1],0,0,100,0)}</svg></div><p>${esc(c.n)}<span>${esc(COL[c.col][0])} ${esc(t[0].toLowerCase())}</span></p><button class="ib" data-rm="${esc(c.id)}" aria-label="Remove ${esc(c.n)}">${ICON.del}</button></div>`}).join('')}</div>`:'<div class="empty" style="margin-top:22px">Your closet is empty. Add a few favourite pieces and choose “Mix in my closet” on the Looks tab.</div>'}`;
+  ${S.closet.length?`<div class="closet">${S.closet.map(c=>{const t=TYPES[c.t]||TYPES.tee;return `<div class="ci"><div class="pic"><svg viewBox="-10 -10 120 120" aria-hidden="true">${place(c.t,COL[c.col][1],0,0,100,0)}</svg></div><p>${esc(c.n)}<span>${esc(COL[c.col][0])} ${esc(t[0].toLowerCase())}</span>${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener">View item</a>`:''}</p><button class="ib" data-rm="${esc(c.id)}" aria-label="Remove ${esc(c.n)}">${ICON.del}</button></div>`}).join('')}</div>`:'<div class="empty" style="margin-top:22px">Your closet is empty. Add a few favourite pieces and choose “Mix in my closet” on the Looks tab.</div>'}`;
 }
 function vSaved(){
   return S.saved.length?`<div class="grid">${S.saved.map((l,i)=>lookCard(l,i,true)).join('')}</div>`:'<div class="empty">No saved looks yet. Tap “Save look” on any outfit you like.</div>';
 }
 function render(){
   const p=P();
-  $('#sub').textContent=`Looks for ${p.name||'you'}: ${OCC[S.occ][0].toLowerCase()}, ${WX[S.wx][0].toLowerCase()} weather`;
+  $('#sub').textContent=subText();
   document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.v==view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   const v=$('#view');
   v.innerHTML=view=='profile'?vProfile():view=='closet'?vCloset():view=='saved'?vSaved():vLooks();
@@ -556,7 +591,7 @@ function hint(){const p=P(),e=$('#h-hint');if(!e)return;const cm=p.height,inch=M
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 function go(v){view=v;if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);render();scrollTo(0,0)}
 const touch=()=>{P().sample=false;persist();generate()};
-const copyText=l=>`${l.title} (${OCC[l.occ][0]}, ${WX[l.wx][0].toLowerCase()})\n`+l.pcs.map(p=>`- ${label(p)}${p.mine?' (mine)':''}`).join('\n');
+const copyText=l=>`${l.title} (${OCC[l.occ][0]}, ${WX[l.wx][0].toLowerCase()})\n`+l.pcs.map(p=>`- ${label(p)}${p.mine?' (mine)':': '+shopURL(p)}`).join('\n');
 async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Copied to clipboard')}catch(e){toast('Copy is not available here')}}
 
 /* ---------- events ---------- */
@@ -573,6 +608,7 @@ document.addEventListener('click',e=>{
   if(d.unsave){S.saved=S.saved.filter(s=>s.id!=d.unsave);persist();return render()}
   if(d.copy){const l=/^\d+$/.test(d.copy)&&view=='looks'?snap(looks[+d.copy]):S.saved.find(s=>s.id==d.copy);if(l)copy(copyText(l));return}
   if(d.ward){p.wardrobe=d.ward;touch();return render()}
+  if(d.size){S.shop.size=d.size;persist();return render()}
   if(d.unit){p.unit=d.unit;persist();return render()}
   if(d.shape){p.shape=d.shape;touch();return render()}
   if(d.tone){p.tone=d.tone;touch();return render()}
@@ -586,7 +622,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   const p=P();
-  if(e.target.id=='f-name'){p.name=e.target.value.slice(0,40);p.sample=false;persist();$('#pcard').innerHTML=styleCard();$('#sub').textContent=`Looks for ${p.name||'you'}: ${OCC[S.occ][0].toLowerCase()}, ${WX[S.wx][0].toLowerCase()} weather`}
+  if(e.target.id=='f-name'){p.name=e.target.value.slice(0,40);p.sample=false;persist();$('#pcard').innerHTML=styleCard();$('#sub').textContent=subText()}
   if(e.target.id=='f-h'){const v=parseFloat(e.target.value);if(v>0){p.height=Math.round(p.unit=='in'?v*2.54:v);touch();$('#pcard').innerHTML=styleCard();hint()}}
 });
 document.addEventListener('submit',e=>{
@@ -594,13 +630,19 @@ document.addEventListener('submit',e=>{
   const n=$('#c-n').value.trim();if(!n)return;
   const col=document.querySelector('#c-col [aria-pressed=true]')?.dataset.pick||'black';
   const st=[...document.querySelectorAll('#c-st [aria-pressed=true]')].map(x=>x.dataset.cst);
-  S.closet.unshift({id:Date.now().toString(36),n:n.slice(0,60),t:$('#c-t').value,col,st});
+  const u=$('#c-url').value.trim(),url=/^https?:\/\//i.test(u)?u.slice(0,500):'';
+  S.closet.unshift({id:Date.now().toString(36),n:n.slice(0,60),t:$('#c-t').value,col,st,url});
   persist();generate();toast('Added to closet');render();
+});
+document.addEventListener('change',e=>{
+  if(e.target.id=='f-store'){S.shop.store=e.target.value;if(!store().regions[S.shop.region])S.shop.region=Object.keys(store().regions)[0];persist();generate();render()}
+  if(e.target.id=='f-reg'){S.shop.region=e.target.value;persist();render()}
 });
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['looks','profile','closet','saved'].includes(h)&&h!=view){view=h;render()}});
 
 function start(){
   try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&d.profile)S={...S,...d,profile:{...SAMPLE.profile,...d.profile}}}}catch(e){}
+  S.shop={store:'shein',region:'us',size:'M',...(S.shop||{})};if(!STORES[S.shop.store])S.shop.store='shein';
   if(!OCC[S.occ])S.occ='work';if(!WX[S.wx])S.wx='M';
   const h=location.hash.slice(1);if(['looks','profile','closet','saved'].includes(h))view=h;
   generate();render();
